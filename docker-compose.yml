@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    shm_size: 128mb
+    environment:
+      - POSTGRES_PASSWORD=vadmin
+      - POSTGRES_DB=bookstore_db
+    container_name: db
+    ports:
+      - 5432:5432
+    volumes:
+      - dbdatabook:/var/lib/postgresql/data
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
+  web:
+    build: .
+    ports:
+      - 8000:8000
+    volumes:
+      - .:/app
+      - /app/.venv
+    depends_on:
+      - db
+    env_file:
+      - .env.docker
+volumes:
+  dbdatabook:
+    driver: local
